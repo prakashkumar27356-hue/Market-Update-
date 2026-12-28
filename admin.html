@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ADMIN - LIVE MARKET UPDATES</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#111;color:#fff}
+.header{background:linear-gradient(135deg,#d40000,#ff3b00);padding:16px;text-align:center}
+.header h1{margin:0;font-size:22px}
+.wrap{padding:14px;max-width:600px;margin:auto}
+.card{background:#fff;color:#111;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 4px 15px #0008}
+.card h3{margin:0 0 10px;color:red}
+input,select,textarea{width:100%;padding:13px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px}
+button{width:100%;padding:14px;border:0;border-radius:11px;background:red;color:#fff;font-weight:bold;font-size:16px;margin-top:8px}
+.green{background:green}.dark{background:#222}.orange{background:#ff6a00}
+.item{background:#f5f5f5;padding:12px;border-radius:12px;margin:8px 0}
+.item b{font-size:15px}
+.row{display:flex;gap:8px}.row button{flex:1;padding:10px;font-size:14px}
+#loginBox{max-width:400px;margin:50px auto;padding:14px}
+#panel{display:none}
+.rate{color:green;font-weight:bold;font-size:18px}
+</style>
+</head>
+<body>
+
+<div class="header">
+<h1>⚙️ ADMIN PANEL</h1>
+<p style="margin:4px">LIVE MARKET UPDATES SYSTEM</p>
+</div>
+
+<!-- LOGIN -->
+<div id="loginBox">
+<div class="card">
+<h3>🔐 Admin Login</h3>
+<input id="user" placeholder="Username">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="login()">LOGIN</button>
+</div>
+</div>
+
+<!-- PANEL -->
+<div class="wrap" id="panel">
+
+<div class="card">
+<h3>📢 Har Month Message Screen</h3>
+<input id="mTitle" placeholder="Month Title">
+<textarea id="mMsg" rows="5" placeholder="Month Message"></textarea>
+<button class="orange" onclick="saveMonth()">MONTH MESSAGE SAVE KARO</button>
+</div>
+
+<div class="card">
+<h3>➕ Item Add / Rate Update</h3>
+<select id="cat">
+<option>【entity-SAMSUNG¦canonical_name=SAMSUNG】</option><option>【entity-OPPO¦canonical_name=OPPO】</option><option>【entity-VIVO¦canonical_name=VIVO】</option>
+<option>【entity-REALME¦canonical_name=REALME】</option><option>MI</option><option>IPHONE</option><option>TECHNO</option>
+</select>
+<input id="model" placeholder="Model - SM A15 TFT MC COMBO">
+<input id="oldRate" type="number" placeholder="Old Rate">
+<input id="rate" type="number" placeholder="New Rate">
+<select id="stock">
+<option>IN STOCK</option><option>NO STOCK</option><option>COMING SOON</option>
+</select>
+<button class="green" onclick="addItem()">SAVE / UPDATE KARO</button>
+</div>
+
+<div class="card">
+<h3>📦 All Items (<span id="count">0</span>)</h3>
+<input id="search" placeholder="🔍 Model Search" oninput="render()">
+<div id="list"></div>
+</div>
+
+<button class="dark" onclick="location.reload()">LOGOUT</button>
+</div>
+
+<script>
+let items=JSON.parse(localStorage.getItem("marketItems")||"[]");
+let monthData=JSON.parse(localStorage.getItem("monthData")||"null")||{
+title:new Date().toLocaleString('en',{month:'long',year:'numeric'})+" Market Update",
+msg:"Namaste 🙏\nIs month kuch models ke rate UP / DOWN hue hai.\nOrder se pehle LIVE rate check kar le."
+};
+
+function login(){
+ if(document.getElementById("user").value.trim()=="PRAKASH" &&
+    document.getElementById("pass").value=="Bhawar@9950"){
+   document.getElementById("loginBox").style.display="none";
+   document.getElementById("panel").style.display="block";
+   document.getElementById("mTitle").value=monthData.title;
+   document.getElementById("mMsg").value=monthData.msg;
+   render();
+ }else alert("Wrong Username / Password");
+}
+function save(){
+ localStorage.setItem("marketItems",JSON.stringify(items));
+ localStorage.setItem("monthData",JSON.stringify(monthData));
+}
+function saveMonth(){
+ monthData={
+  title:document.getElementById("mTitle").value,
+  msg:document.getElementById("mMsg").value
+ };
+ save();alert("✅ Month Message Save Ho Gaya");
+}
+function addItem(){
+ let m=document.getElementById("model").value.trim().toUpperCase();
+ if(!m)return alert("Model Name dalo");
+ let obj={
+  cat:document.getElementById("cat").value,
+  model:m,
+  old:+document.getElementById("oldRate").value||0,
+  rate:+document.getElementById("rate").value||0,
+  stock:document.getElementById("stock").value
+ };
+ let i=items.findIndex(x=>x.model==m);
+ if(i>=0)items[i]=obj;else items.unshift(obj);
+ save();render();alert("✅ Save Ho Gaya: "+m);
+ document.getElementById("model").value="";
+ document.getElementById("oldRate").value="";
+ document.getElementById("rate").value="";
+}
+function editItem(i){
+ let x=items[i];
+ document.getElementById("cat").value=x.cat;
+ document.getElementById("model").value=x.model;
+ document.getElementById("oldRate").value=x.old;
+ document.getElementById("rate").value=x.rate;
+ document.getElementById("stock").value=x.stock;
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function delItem(i){
+ if(confirm(items[i].model+" Delete kare?")){
+  items.splice(i,1);save();render();
+ }
+}
+function render(){
+ document.getElementById("count").innerText=items.length;
+ let q=document.getElementById("search").value.toLowerCase();
+ document.getElementById("list").innerHTML=
+ items.map((x,i)=>({x,i})).filter(o=>o.x.model.toLowerCase().includes(q))
+ .map(({x,i})=>`
+ <div class="item">
+  <small style="color:red;font-weight:bold">${x.cat}</small><br>
+  <b>${x.model}</b><br>
+  <s>₹${x.old}</s> <span class="rate">₹${x.rate}</span>
+  <span style="color:${x.stock=='IN STOCK'?'green':'red'};font-weight:bold"> | ${x.stock}</span>
+  <div class="row">
+   <button class="orange" onclick="editItem(${i})">✏️ EDIT</button>
+   <button onclick="delItem(${i})">🗑 DELETE</button>
+  </div>
+ </div>`).join("")||"<p>No Item</p>";
+}
+</script>
+</body>
+</html>
