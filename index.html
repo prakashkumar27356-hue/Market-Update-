@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LIVE MARKET UPDATES - JAGDAMBA TELECOM HYD</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f2f2f2;padding-bottom:80px}
+.header{background:linear-gradient(135deg,#d40000,#ff3b00);color:#fff;padding:14px;text-align:center;position:sticky;top:0;z-index:10;box-shadow:0 3px 10px #0003}
+.header h1{margin:0;font-size:22px;letter-spacing:1px}
+.header p{margin:4px 0 0;font-size:13px}
+.live{display:inline-block;background:#fff;color:red;padding:2px 10px;border-radius:20px;font-weight:bold;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.4}}
+.ticker{background:#111;color:#fff;overflow:hidden;white-space:nowrap;padding:9px 0;font-weight:bold}
+.ticker span{display:inline-block;padding-left:100%;animation:tick 18s linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+.search{padding:12px}
+.search input{width:100%;padding:13px;border:2px solid #ddd;border-radius:12px;font-size:16px}
+.cats{display:flex;gap:8px;overflow:auto;padding:0 12px 10px}
+.cats button{border:0;padding:10px 16px;border-radius:25px;background:#fff;font-weight:bold;box-shadow:0 2px 6px #0002;white-space:nowrap}
+.cats button.active{background:red;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
+.card{background:#fff;border-radius:14px;padding:12px;box-shadow:0 3px 10px #0002;position:relative}
+.hot{position:absolute;top:8px;right:8px;background:red;color:#fff;font-size:11px;padding:3px 7px;border-radius:5px;font-weight:bold}
+.model{font-weight:bold;font-size:15px;min-height:38px}
+.old{color:#888;text-decoration:line-through;font-size:13px}
+.rate{color:green;font-size:21px;font-weight:bold}
+.up{color:red;font-weight:bold}.down{color:green;font-weight:bold}
+.stock{font-size:12px;font-weight:bold;margin:5px 0}
+.qty{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;text-align:center;font-size:16px}
+.qty::placeholder{color:#bbb}
+.monthBox{background:#fff;margin:12px;padding:15px;border-radius:14px;border-left:6px solid red;box-shadow:0 3px 10px #0002}
+.monthBox h3{margin:0;color:red}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:12px;display:flex;gap:10px;box-shadow:0 -3px 12px #0003}
+.bottom button{flex:1;border:0;padding:14px;border-radius:12px;font-weight:bold;font-size:16px;color:#fff}
+.wa{background:#25D366}.adminBtn{background:#111}
+.modal{display:none;position:fixed;inset:0;background:#000a;z-index:99;align-items:center;justify-content:center;padding:16px}
+.box{background:#fff;width:100%;max-width:430px;border-radius:18px;padding:20px;max-height:90vh;overflow:auto}
+.box h2{color:red;text-align:center;margin-top:0}
+.box input,.box select,.box textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:9px}
+.box button{width:100%;padding:13px;border:0;border-radius:10px;background:red;color:#fff;font-weight:bold;margin-top:8px}
+.close{background:#333!important}
+.del{background:#eee;padding:10px;border-radius:8px;margin:6px 0;display:flex;justify-content:space-between}
+.del button{width:auto;padding:5px 10px;margin:0}
+</style>
+</head>
+<body>
+
+<div class="header">
+<div class="live">● LIVE</div>
+<h1>MARKET UPDATES</h1>
+<p>JAGDAMBA TELECOM HYD | MERCURY MOBILE PARTS</p>
+<p id="today"></p>
+</div>
+
+<div class="ticker"><span id="tickerText"></span></div>
+
+<div class="monthBox">
+<h3 id="monthTitle"></h3>
+<p id="monthMsg"></p>
+<button onclick="openMonth()" style="background:red;color:#fff;border:0;padding:10px 15px;border-radius:8px;font-weight:bold">📢 MONTH UPDATE DEKHO</button>
+</div>
+
+<div class="search"><input id="search" placeholder="🔍 Model Search Karo... SM A15, 【entity-VIVO¦canonical_name=VIVO】 Y12" oninput="render()"></div>
+<div class="cats" id="cats"></div>
+<div class="grid" id="grid"></div>
+
+<div class="bottom">
+<button class="adminBtn" onclick="openAdmin()">⚙️ ADMIN</button>
+<button class="wa" onclick="sendWA()">WhatsApp Order ➤</button>
+</div>
+
+<!-- MONTH MESSAGE SCREEN -->
+<div class="modal" id="monthModal">
+<div class="box">
+<h2>📢 MARKET UPDATE</h2>
+<h3 id="mTitle" style="text-align:center"></h3>
+<p id="mMsg" style="line-height:1.6;white-space:pre-line"></p>
+<button onclick="closeModal('monthModal')">SAMAJH GAYA ✓</button>
+</div>
+</div>
+
+<!-- ADMIN -->
+<div class="modal" id="adminModal">
+<div class="box">
+<h2>ADMIN PANEL</h2>
+<label>Month Title</label>
+<input id="aMonthTitle">
+<label>Month Message</label>
+<textarea id="aMonthMsg" rows="4"></textarea>
+<button onclick="saveMonth()">MONTH MESSAGE SAVE</button>
+<hr>
+<label>Category</label>
+<select id="aCat"><option>【entity-SAMSUNG¦canonical_name=SAMSUNG】</option><option>【entity-OPPO¦canonical_name=OPPO】</option><option>【entity-VIVO¦canonical_name=VIVO】</option><option>REALME</option><option>MI</option><option>IPHONE</option><option>TECHNO</option></select>
+<input id="aModel" placeholder="Model Name - SM A15 TFT MC COMBO">
+<input id="aOld" type="number" placeholder="Old Rate">
+<input id="aRate" type="number" placeholder="New Rate">
+<select id="aStock"><option>IN STOCK</option><option>NO STOCK</option><option>COMING SOON</option></select>
+<button onclick="addItem()">+ ITEM ADD / UPDATE</button>
+<div id="adminList"></div>
+<button class="close" onclick="closeModal('adminModal')">CLOSE</button>
+</div>
+</div>
+
+<script>
+const WA="916376014835";
+let cat="ALL";
+let items=JSON.parse(localStorage.getItem("marketItems")||"null")||[
+{cat:"【entity-SAMSUNG¦canonical_name=SAMSUNG】",model:"SM A15 TFT MC COMBO",old:1450,rate:1380,stock:"IN STOCK"},
+{cat:"【entity-VIVO¦canonical_name=VIVO】",model:"【entity-VIVO¦canonical_name=VIVO】 Y12 MC COMBO",old:950,rate:1020,stock:"IN STOCK"},
+{cat:"MI",model:"MI 12 5G MC COMBO",old:3200,rate:3050,stock:"IN STOCK"},
+{cat:"IPHONE",model:"IP 11 INCELL MNP COMBO",old:2100,rate:2250,stock:"IN STOCK"},
+{cat:"OPPO",model:"OP-A3S MC COMBO",old:880,rate:850,stock:"NO STOCK"}
+];
+let monthData=JSON.parse(localStorage.getItem("monthData")||"null")||{
+title:new Date().toLocaleString('en',{month:'long',year:'numeric'})+" Market Update",
+msg:"Namaste 🙏\nIs month kuch models ke rate UP / DOWN hue hai.\nOrder se pehle LIVE rate check kar le.\nNew stock har week update hoga.\n- JAGDAMBA TELECOM HYD"
+};
+
+document.getElementById("today").innerText=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+function save(){localStorage.setItem("marketItems",JSON.stringify(items));localStorage.setItem("monthData",JSON.stringify(monthData))}
+function catsRender(){
+ let cs=["ALL",...new Set(items.map(x=>x.cat))];
+ document.getElementById("cats").innerHTML=cs.map(c=>`<button class="${c==cat?'active':''}" onclick="cat='${c}';render()">${c}</button>`).join("");
+}
+function render(){
+ catsRender();
+ document.getElementById("monthTitle").innerText="📅 "+monthData.title;
+ document.getElementById("monthMsg").innerText=monthData.msg.split("\n")[1]||monthData.msg;
+ document.getElementById("tickerText").innerText=items.map(x=>`${x.model} ₹${x.rate} ${x.rate>x.old?'▲ UP':x.rate<x.old?'▼ DOWN':''} | ${x.stock}`).join("  🔥  ");
+ let q=document.getElementById("search").value.toLowerCase();
+ let list=items.filter(x=>(cat=="ALL"||x.cat==cat)&&x.model.toLowerCase().includes(q));
+ document.getElementById("grid").innerHTML=list.map((x,i)=>{
+  let idx=items.indexOf(x);
+  let diff=x.rate-x.old;
+  return `<div class="card"><div class="hot">HOT</div>
+  <div style="color:red;font-size:12px;font-weight:bold">${x.cat}</div>
+  <div class="model">${x.model}</div>
+  <div class="old">₹${x.old}</div>
+  <div class="rate">₹${x.rate} <span class="${diff>0?'up':'down'}" style="font-size:13px">${diff>0?'▲ +'+diff:diff<0?'▼ '+diff:''}</span></div>
+  <div class="stock" style="color:${x.stock=='IN STOCK'?'green':'red'}">${x.stock}</div>
+  <input class="qty" id="q${idx}" type="number" placeholder="Quantity" ${x.stock!='IN STOCK'?'disabled':''}>
+  </div>`}).join("")||"<p>No Item Found</p>";
+}
+function sendWA(){
+ let lines=[];
+ items.forEach((x,i)=>{let q=document.getElementById("q"+i)?.value;if(q>0)lines.push(`${x.model} - Qty: ${q}`)});
+ if(!lines.length)return alert("Pehle Quantity dalo");
+ window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("New Order\n"+lines.join("\n")));
+}
+function openMonth(){
+ document.getElementById("mTitle").innerText=monthData.title;
+ document.getElementById("mMsg").innerText=monthData.msg;
+ document.getElementById("monthModal").style.display="flex";
+ localStorage.setItem("seenMonth",new Date().getMonth()+"-"+new Date().getFullYear());
+}
+function openAdmin(){
+ if(prompt("Admin Password")!=="1234")return alert("Wrong Password");
+ document.getElementById("aMonthTitle").value=monthData.title;
+ document.getElementById("aMonthMsg").value=monthData.msg;
+ adminRender();
+ document.getElementById("adminModal").style.display="flex";
+}
+function adminRender(){
+ document.getElementById("adminList").innerHTML=items.map((x,i)=>`<div class="del"><span>${x.model}<br>₹${x.rate}</span><button onclick="items.splice(${i},1);save();render();adminRender()">Delete</button></div>`).join("");
+}
+function saveMonth(){
+ monthData={title:document.getElementById("aMonthTitle").value,msg:document.getElementById("aMonthMsg").value};
+ save();render();alert("Month Message Save Ho Gaya");
+}
+function addItem(){
+ let m=document.getElementById("aModel").value.trim();if(!m)return alert("Model dalo");
+ let obj={cat:document.getElementById("aCat").value,model:m.toUpperCase(),old:+document.getElementById("aOld").value||0,rate:+document.getElementById("aRate").value||0,stock:document.getElementById("aStock").value};
+ let i=items.findIndex(x=>x.model==obj.model);
+ i>=0?items[i]=obj:items.unshift(obj);
+ save();render();adminRender();alert("Save Ho Gaya");
+}
+function closeModal(id){document.getElementById(id).style.display="none"}
+render();
+// Har month pehli baar auto message screen
+if(localStorage.getItem("seenMonth")!==new Date().getMonth()+"-"+new Date().getFullYear()) setTimeout(openMonth,600);
+</script>
+</body>
+</html>
